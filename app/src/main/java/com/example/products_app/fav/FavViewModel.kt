@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.products_app.data.model.Product
-import com.example.di_starterapplication.data.repository.ProductsRepository
+import com.example.products_app.data.repository.ProductsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -56,6 +56,7 @@ class FavProductsViewModel (private val repository: ProductsRepository): ViewMod
     }
 }
 
+@Suppress("UNCHECKED_CAST")
 class FavProductFactory(private val repository: ProductsRepository): ViewModelProvider.Factory{
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return FavProductsViewModel(repository) as T
