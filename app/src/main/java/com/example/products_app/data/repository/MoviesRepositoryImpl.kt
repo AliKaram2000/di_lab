@@ -1,14 +1,18 @@
 package com.example.products_app.data.repository
 
+import com.example.products_app.AppContainer
 import com.example.products_app.data.local.LocalDataSource
 import com.example.products_app.data.model.Product
 import com.example.products_app.data.remote.RemoteDataSource
 
 
-class ProductsRepositoryImpl private constructor(
-    private val remoteDataSource: RemoteDataSource,
-    private val localDataSource: LocalDataSource
+class ProductsRepositoryImpl (
+    private val appContainer: AppContainer
 ): ProductsRepository {
+
+    private val remoteDataSource: RemoteDataSource = appContainer.getProductsRemoteDataSourceImpl()
+    private val localDataSource: LocalDataSource = appContainer.getProductsLocalDataSource()
+
 
     override suspend fun getAllProducts(isOnline: Boolean): List<Product>? {
         return if(isOnline){
@@ -25,18 +29,5 @@ class ProductsRepositoryImpl private constructor(
 
     override suspend fun removeProduct(product: Product): Int {
         return localDataSource.deleteProduct(product)
-    }
-
-    companion object{
-        private var INSTANCE : ProductsRepositoryImpl? = null
-        fun getInstance(remoteDataSource: RemoteDataSource,
-                        localDataSource: LocalDataSource
-        ): ProductsRepositoryImpl {
-            return INSTANCE ?: synchronized(this){
-                val temp = ProductsRepositoryImpl(remoteDataSource, localDataSource)
-                INSTANCE = temp
-                temp
-            }
-        }
     }
 }

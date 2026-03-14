@@ -33,18 +33,15 @@ class AppContainer(private val application: Application) {
     }
 
     fun getProductsLocalDataSource(): ProductsLocalDataSource {
-        return ProductsLocalDataSource(getProductsDao())
+        return ProductsLocalDataSource(this)
     }
 
     fun getProductsRemoteDataSourceImpl(): ProductsRemoteDataSourceImpl {
-        return ProductsRemoteDataSourceImpl(getService())
+        return ProductsRemoteDataSourceImpl(this)
     }
 
     fun getProductsRepositoryImpl(): ProductsRepositoryImpl {
-        return ProductsRepositoryImpl.getInstance(
-            getProductsRemoteDataSourceImpl(),
-            getProductsLocalDataSource()
-        )
+        return ProductsRepositoryImpl(this)
     }
 
 }

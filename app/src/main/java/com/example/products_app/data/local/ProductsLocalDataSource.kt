@@ -1,8 +1,12 @@
 package com.example.products_app.data.local
 
+import com.example.products_app.AppContainer
 import com.example.products_app.data.model.Product
 
-class ProductsLocalDataSource(private val dao: ProductsDao) : LocalDataSource {
+class ProductsLocalDataSource(private val appContainer: AppContainer) : LocalDataSource {
+
+    private val dao: ProductsDao = appContainer.getProductsDao()
+
     override suspend fun getAllProducts(): List<Product> {
         return dao.getAllFavoriteProducts()
     }
