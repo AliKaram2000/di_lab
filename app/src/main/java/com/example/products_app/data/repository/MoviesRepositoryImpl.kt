@@ -1,23 +1,20 @@
 package com.example.products_app.data.repository
 
-import com.example.products_app.AppContainer
 import com.example.products_app.data.local.LocalDataSource
 import com.example.products_app.data.model.Product
 import com.example.products_app.data.remote.RemoteDataSource
+import javax.inject.Inject
 
 
-class ProductsRepositoryImpl (
-    private val appContainer: AppContainer
-): ProductsRepository {
-
-    private val remoteDataSource: RemoteDataSource = appContainer.getProductsRemoteDataSourceImpl()
-    private val localDataSource: LocalDataSource = appContainer.getProductsLocalDataSource()
-
+class ProductsRepositoryImpl @Inject constructor(
+    private val remoteDataSource: RemoteDataSource,
+    private val localDataSource: LocalDataSource
+) : ProductsRepository {
 
     override suspend fun getAllProducts(isOnline: Boolean): List<Product>? {
-        return if(isOnline){
+        return if (isOnline) {
             remoteDataSource.getAllProducts()
-        }else{
+        } else {
             localDataSource.getAllProducts()
         }
 

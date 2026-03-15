@@ -1,11 +1,11 @@
 package com.example.products_app.data.local
 
-import com.example.products_app.AppContainer
 import com.example.products_app.data.model.Product
+import javax.inject.Inject
 
-class ProductsLocalDataSource(private val appContainer: AppContainer) : LocalDataSource {
-
-    private val dao: ProductsDao = appContainer.getProductsDao()
+class ProductsLocalDataSource @Inject constructor(
+    private val dao: ProductsDao,
+) : LocalDataSource {
 
     override suspend fun getAllProducts(): List<Product> {
         return dao.getAllFavoriteProducts()
@@ -16,7 +16,7 @@ class ProductsLocalDataSource(private val appContainer: AppContainer) : LocalDat
     }
 
     override suspend fun deleteProduct(product: Product?): Int {
-        return if(product!=null)
+        return if (product != null)
             dao.deleteProduct(product)
         else
             -1

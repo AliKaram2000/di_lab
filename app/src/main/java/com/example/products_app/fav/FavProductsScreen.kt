@@ -26,7 +26,9 @@ import com.example.products_app.ProductRow
 import com.example.products_app.R
 
 @Composable
-fun FavProductsScreen( viewModel: FavProductsViewModel) {
+fun FavProductsScreen(
+    viewModel: FavProductsViewModel
+) {
     viewModel.getProducts()
     val dataState = viewModel.products.observeAsState()
     val messageState = viewModel.message.observeAsState()

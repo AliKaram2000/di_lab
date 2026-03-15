@@ -1,16 +1,16 @@
 package com.example.products_app.data.remote
 
-import com.example.products_app.AppContainer
 import com.example.products_app.data.model.Product
+import javax.inject.Inject
 
-class ProductsRemoteDataSourceImpl(private val appContainer: AppContainer) : RemoteDataSource {
+class ProductsRemoteDataSourceImpl @Inject constructor(
+    private val service: ProductService
+) : RemoteDataSource {
 
-    private val service: ProductService = appContainer.getService()
-
-    override suspend fun getAllProducts(): List<Product>?{
+    override suspend fun getAllProducts(): List<Product>? {
         try {
             return service.getAllProducts().body()?.products
-        }catch (th: Throwable){
+        } catch (th: Throwable) {
             throw th
         }
     }
