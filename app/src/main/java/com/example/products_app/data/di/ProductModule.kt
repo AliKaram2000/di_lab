@@ -1,47 +1,50 @@
 package com.example.products_app.data.di
 
-import android.content.Context
 import androidx.room.Room
+import com.example.products_app.all.AllProductsViewModel
+import com.example.products_app.data.local.LocalDataSource
 import com.example.products_app.data.local.ProductsDataBase
+import com.example.products_app.data.local.ProductsLocalDataSource
 import com.example.products_app.data.remote.ProductService
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
+import com.example.products_app.data.remote.ProductsRemoteDataSourceImpl
+import com.example.products_app.data.remote.RemoteDataSource
+import com.example.products_app.data.repository.ProductsRepository
+import com.example.products_app.data.repository.ProductsRepositoryImpl
+import com.example.products_app.fav.FavProductsViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 
-@Module
-@InstallIn(SingletonComponent::class)
-object ProductModule {
-    const val BASE_URL = "https://dummyjson.com/"
+val appModule = module {
+    single {
+        Room.databaseBuilder(
+            context = get(),
+            klass = ProductsDataBase::class.java,
+            name = "product_room.db"
+        ).build()
+    }
 
-    @Provides
-    fun provideDatabase(
-        @ApplicationContext context: Context
-    ) = Room.databaseBuilder(
-        context,
-        ProductsDataBase::class.java,
-        "product_room.db"
-    ).build()
+    single {
+        get<ProductsDataBase>().getProductsDao()
+    }
 
-    @Provides
-    fun provideDao(
-        database: ProductsDataBase
-    ) = database.getProductsDao()
+    single {
+        Retrofit.Builder()
+            .baseUrl("https://dummyjson.com/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
 
-    @Provides
-    fun provideRetrofit() : Retrofit= Retrofit.Builder()
-        .baseUrl(BASE_URL)
-        .addConverterFactory(GsonConverterFactory.create())
-        .build()
+    single<ProductService> {
+        get<Retrofit>().create(ProductService::class.java)
+    }
 
-    @Provides
-    fun provideService(
-        retrofit: Retrofit
-    ) : ProductService = retrofit.create(ProductService::class.java)
+    single<ProductsRepository> { ProductsRepositoryImpl(get(), get()) }
+    single<RemoteDataSource> { ProductsRemoteDataSourceImpl(get()) }
+    single<LocalDataSource> { ProductsLocalDataSource(get()) }
 
-
+    viewModel { AllProductsViewModel(get()) }
+    viewModel { FavProductsViewModel(get()) }
 }
